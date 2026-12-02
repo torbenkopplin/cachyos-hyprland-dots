@@ -84,6 +84,19 @@
 -- rotate.setup(PANEL)
 
 ------------------------------------------------------------------------------
+-- On-screen keyboard, on a convertible
+------------------------------------------------------------------------------
+--
+-- Squeekboard, summoned by a swipe up from the bottom edge and put away by a
+-- swipe in from a side edge or by unfolding. Name the switch that reports the
+-- fold as `hyprctl devices` lists it; on the HP ENVY x360 "HP WMI hotkeys" also
+-- advertises one and never sets it (decision 026). The swipes need hyprgrass
+-- (decision 030).
+--
+-- local tablet = require("lib.tablet")   -- at the top of the file
+-- tablet.setup({ switch = "AMD SFH tablet mode switch" })
+
+------------------------------------------------------------------------------
 -- Workspace bands
 ------------------------------------------------------------------------------
 --

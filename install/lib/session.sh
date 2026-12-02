@@ -106,6 +106,33 @@ do_yazi_plugins() {
 }
 
 # ---------------------------------------------------------------------------
+# Hyprland plugins
+#
+# hyprgrass gives lib/touch.lua its touchscreen gestures (decision 030). hyprpm
+# builds it against the running Hyprland, and `hyprpm update` asks for sudo
+# itself to put that Hyprland's headers in /var/cache/hyprpm.
+# ---------------------------------------------------------------------------
+
+HYPRGRASS_URL=https://github.com/horriblename/hyprgrass
+
+has_touchscreen() { grep -qs '^E:ID_INPUT_TOUCHSCREEN=1' /run/udev/data/c13:*; }
+
+do_hypr_plugins() {
+    has_touchscreen || return 0
+    command -v hyprpm >/dev/null 2>&1 || { warn "hyprpm not installed -- no touchscreen gestures"; return 0; }
+
+    say "hyprland plugins"
+
+    needs_machine "hyprland plugins" || return 0
+
+    run hyprpm update || { warn "hyprpm update failed -- run it to see why; no touchscreen gestures"; return 0; }
+    if ! hyprpm list 2>/dev/null | grep -q 'Plugin hyprgrass'; then
+        run hyprpm add "$HYPRGRASS_URL" || { warn "hyprpm add hyprgrass failed"; return 0; }
+    fi
+    run hyprpm enable hyprgrass || warn "hyprpm enable hyprgrass failed"
+}
+
+# ---------------------------------------------------------------------------
 # Units
 #
 # Driven from install/manifest/services.tsv. `enable` is unremarkable -- the

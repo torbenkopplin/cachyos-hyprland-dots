@@ -128,6 +128,16 @@ repo	system	keyd
 repo	system	iio-sensor-proxy
 repo	system	python-gobject
 
+# Touch on a convertible. lib/touch.lua's gestures come from the hyprgrass
+# plugin, which hyprpm builds against the running Hyprland -- hence meson,
+# ninja and cmake (decision 030). lib/tablet.lua's on-screen keyboard is
+# squeekboard. The plugin step only builds where udev reports a touchscreen.
+repo	system	hyprpm
+repo	system	meson
+repo	system	ninja
+repo	system	cmake
+repo	system	squeekboard
+
 # --- dev -------------------------------------------------------------------
 # Editor, and the tools the neovim config shells out to:
 #   fzf + bat  -> fzf-lua and its previewer
