@@ -6,96 +6,107 @@
 
 local M = {}
 
---- Hyprgrass's live gestures report touchpad units, where a whole monitor width
---- is gestures.workspace_swipe_distance. Returns a live gesture that hands
---- `move` the motion in whole pixels instead, carrying the remainder over.
---- `begin`, if given, gets the start event (its `pos` is where the fingers are).
----@param move fun(dx: integer, dy: integer)
----@param begin fun(e: table)|nil
+--- A live gesture that hands `move` the motion in whole logical pixels.
+--- hyprgrass reports touchpad units: a monitor width is workspace_swipe_distance.
+---@param move fun(dx: integer, dy: integer, mon: table)
+---@param begin fun(e: table)|nil   gets the start event; `e.pos` is where the fingers started
+---@param finish fun(e: table)|nil
 ---@return table
-local function follow(move, begin)
-    local sx, sy, rx, ry = 1, 1, 0, 0
-
-    local function step(e)
-        rx = rx + e.delta.x * sx
-        ry = ry + e.delta.y * sy
-        local dx = rx >= 0 and math.floor(rx) or math.ceil(rx)
-        local dy = ry >= 0 and math.floor(ry) or math.ceil(ry)
-        rx, ry = rx - dx, ry - dy
-        if dx ~= 0 or dy ~= 0 then move(dx, dy) end
-    end
+local function follow(move, begin, finish)
+    local mon, sx, sy, rx, ry = nil, 1, 1, 0, 0
 
     return {
+        -- No step here: Hyprland calls update with the same event straight after.
         start = function(e)
             local dist = hl.get_config("gestures.workspace_swipe_distance") or 300
-            sx, sy, rx, ry = e.monitor.width / dist, e.monitor.height / dist, 0, 0
+            mon = e.monitor
+            sx, sy, rx, ry = mon.width / dist, mon.height / dist, 0, 0
             if begin then begin(e) end
-            step(e)
         end,
-        update = step,
+        update = function(e)
+            rx = rx + e.delta.x * sx
+            ry = ry + e.delta.y * sy
+            local dx = rx >= 0 and math.floor(rx) or math.ceil(rx)
+            local dy = ry >= 0 and math.floor(ry) or math.ceil(ry)
+            rx, ry = rx - dx, ry - dy
+            if dx ~= 0 or dy ~= 0 then move(dx, dy, mon) end
+        end,
+        finish = finish,
     }
 end
 
---- The window on screen at (x, y) in layout coordinates, a floating one first.
+--- The window on screen at (x, y) in layout coordinates: fullscreen, then the
+--- topmost floating, then tiled.
 ---@return table|nil
 local function window_at(x, y)
     local shown = {}
     for _, m in ipairs(hl.get_monitors()) do
         if m.active_workspace then shown[m.active_workspace.id] = true end
-        if m.special_workspace then shown[m.special_workspace.id] = true end
+        if m.active_special_workspace then shown[m.active_special_workspace.id] = true end
     end
 
-    local tiled
-    for _, w in ipairs(hl.get_windows()) do
+    local floating, tiled
+    local windows = hl.get_windows()
+    for i = #windows, 1, -1 do   -- later in the list is higher up
+        local w = windows[i]
         if w.mapped and not w.hidden and w.workspace and shown[w.workspace.id]
             and x >= w.at.x and x < w.at.x + w.size.x
             and y >= w.at.y and y < w.at.y + w.size.y then
-            if w.floating then return w end
-            tiled = tiled or w
+            if w.fullscreen and w.fullscreen ~= 0 then return w end
+            if w.floating then floating = floating or w else tiled = tiled or w end
         end
     end
-    return tiled
+    return floating or tiled
 end
 
---- A live gesture that acts on the window under the fingers. Hyprgrass's own
---- long-press mouse binds start the drag before moving the pointer, so they
---- pick whatever window the pointer was last over.
----@param act fun(w: table, dx: integer, dy: integer, x: number, y: number)
+--- A live gesture on the window under the fingers. hyprgrass holds the touches
+--- back, so Hyprland never focuses what they land on.
+---@param act fun(w: table, dx: integer, dy: integer, x: number, y: number, mon: table)
+---@param finish fun(w: table|nil, e: table)|nil
 ---@return table
-local function on_window(act)
+local function on_window(act, finish)
     local addr, x, y
-    return follow(function(dx, dy)
-        x, y = x + dx, y + dy
+    local function target()
         local w = addr and hl.get_active_window()
-        if w and w.address == addr then act(w, dx, dy, x, y) end
+        return (w and w.address == addr) and w or nil
+    end
+    return follow(function(dx, dy, mon)
+        x, y = x + dx, y + dy
+        local w = target()
+        if w then act(w, dx, dy, x, y, mon) end
     end, function(e)
         local w = window_at(e.pos.x, e.pos.y)
         addr, x, y = w and w.address, e.pos.x, e.pos.y
         if w then hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address })) end
+    end, finish and function(e) finish(target(), e) end)
+end
+
+-- Floating: follows the fingers. Tiled: swaps into the place of the tiled
+-- window under them, once per window, so unequal widths cannot swap it back.
+local function drag()
+    local last
+    return on_window(function(w, dx, dy, x, y)
+        if w.floating then
+            hl.dispatch(hl.dsp.window.move({ x = dx, y = dy, relative = true }))
+            return
+        end
+        local under = window_at(x, y)
+        if not under or under.floating or under.address == w.address then
+            last = nil
+        elseif under.address ~= last then
+            last = under.address
+            hl.dispatch(hl.dsp.window.swap({ with = "address:" .. under.address }))
+        end
     end)
 end
 
--- Floating: follows the fingers. Tiled: takes the place of whatever tiled window
--- the fingers are over, so it ends up where they let go.
-local function drag(w, dx, dy, x, y)
-    if w.floating then
-        hl.dispatch(hl.dsp.window.move({ x = dx, y = dy, relative = true }))
-        return
-    end
-    local under = window_at(x, y)
-    if under and not under.floating and under.address ~= w.address then
-        hl.dispatch(hl.dsp.window.swap({ with = "address:" .. under.address }))
-    end
-end
-
 -- A tiled window's width is its column's, as a fraction of the monitor.
-local function resize(w, dx, dy)
+local function resize(w, dx, dy, _, _, mon)
     if w.floating then
         hl.dispatch(hl.dsp.window.resize({ x = dx, y = dy, relative = true }))
         return
     end
-    local mon = hl.get_active_monitor()
-    if dx ~= 0 and mon then
+    if dx ~= 0 then
         hl.dispatch(hl.dsp.layout(("colresize %+.4f"):format(dx / mon.width)))
     end
     if dy ~= 0 then
@@ -103,7 +114,36 @@ local function resize(w, dx, dy)
     end
 end
 
+-- Closes the window under the fingers once they have come a quarter of the
+-- screen down.
+local function close()
+    local down, height = 0, math.huge
+    return on_window(function(_, _, dy, _, _, mon)
+        down, height = down + dy, mon.height
+    end, function(w, e)
+        if w and not e.cancelled and down > height / 4 then
+            hl.dispatch(hl.dsp.window.close({ window = "address:" .. w.address }))
+        end
+        down = 0
+    end)
+end
+
+---@return boolean
+local function has_touchscreen()
+    for _, d in ipairs(hl.get_devices()) do
+        if d.type == "touch" then return true end
+    end
+    return false
+end
+
 function M.setup()
+    if not has_touchscreen() then return end
+
+    -- Loading the plugin reloads the config, which is when the rest of this runs.
+    hl.on("hyprland.start", function()
+        hl.exec_cmd("command -v hyprpm >/dev/null && hyprpm reload")
+    end)
+
     local hg = hl.plugin and hl.plugin.hyprgrass
     if not hg then return end
 
@@ -114,8 +154,7 @@ function M.setup()
         end),
     })
 
-    -- Hyprgrass maps a full monitor of travel onto the whole swipe, so this one
-    -- already follows the fingers.
+    -- hyprgrass maps a monitor of travel onto the whole swipe: already 1:1.
     hg.gesture({
         pattern = { kind = "swipe", fingers = 3, direction = "vertical" },
         action  = "workspace",
@@ -123,14 +162,13 @@ function M.setup()
 
     hg.gesture({
         pattern = { kind = "swipe", fingers = 4, direction = "down" },
-        action  = "close",
+        action  = close(),
     })
 
-    -- Three fingers and up never reach the app; two do, and the app opens its
-    -- context menu first.
+    -- Two fingers reach the app, which opens its context menu first.
     hg.gesture({
         pattern = { kind = "longpress", fingers = 3, direction = "swipe" },
-        action  = on_window(drag),
+        action  = drag(),
     })
     hg.gesture({
         pattern = { kind = "longpress", fingers = 4, direction = "swipe" },

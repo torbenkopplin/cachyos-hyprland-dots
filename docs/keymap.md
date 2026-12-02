@@ -224,7 +224,7 @@ Anything that moves stays under your fingers.
 |---|---|
 | 3 fingers sideways | Scroll the tape |
 | 3 fingers up / down | Workspace above / below |
-| 4 fingers down | Close the focused window |
+| 4 fingers down, a quarter of the screen | Close the window under them |
 | Hold 3 fingers, then drag | Move the window under them. A tiled one swaps into the place of the window you let go over |
 | Hold 4 fingers, then drag | Resize the window under them |
 | Swipe up from the bottom edge | On-screen keyboard — convertibles with `tablet.setup()` in host.lua |

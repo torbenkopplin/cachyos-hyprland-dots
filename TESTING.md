@@ -359,7 +359,8 @@ reboot, that grep and the `pam_unix` timings are all the evidence there is.
 
 - [ ] 3 fingers sideways: the tape moves with the fingers, not behind them.
 - [ ] 3 fingers up / down: the workspace above / below, following the fingers.
-- [ ] 4 fingers down on a throwaway window: it closes.
+- [ ] 4 fingers down on an **unfocused** throwaway window, a quarter of the
+      screen: that window closes, not the focused one. A shorter pull does nothing.
 - [ ] Hold 3 fingers on a window that is **not** focused, then drag: that window
       moves, not the focused one. Over another tiled window, they swap.
 - [ ] Hold 4 fingers on a window, then drag: it resizes.

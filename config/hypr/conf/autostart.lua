@@ -16,11 +16,6 @@ hl.on("hyprland.start", function()
     -- config/systemd/user/noctalia.service.
     hl.exec_cmd("dbus-update-activation-environment --systemd --all; systemctl --user start noctalia.service")
 
-    -- hyprgrass, for lib/touch.lua. Loading it reloads the config, which is when
-    -- the gestures get registered. hyprpm notifies by itself when a Hyprland
-    -- upgrade left the plugin needing `hyprpm update`.
-    hl.exec_cmd("command -v hyprpm >/dev/null && hyprpm reload")
-
     -- The cursor theme. conf/env.lua exports XCURSOR_THEME for the apps, but
     -- Hyprland resolves its own cursor at startup from the environment it was
     -- launched with -- which is the display manager's, not this file's. One

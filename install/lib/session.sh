@@ -126,7 +126,7 @@ do_hypr_plugins() {
     needs_machine "hyprland plugins" || return 0
 
     run hyprpm update || { warn "hyprpm update failed -- run it to see why; no touchscreen gestures"; return 0; }
-    if ! hyprpm list 2>/dev/null | grep -q 'Plugin hyprgrass'; then
+    if ! hyprpm list 2>/dev/null | grep -qE 'Plugin hyprgrass( |$)'; then
         run hyprpm add "$HYPRGRASS_URL" || { warn "hyprpm add hyprgrass failed"; return 0; }
     fi
     run hyprpm enable hyprgrass || warn "hyprpm enable hyprgrass failed"

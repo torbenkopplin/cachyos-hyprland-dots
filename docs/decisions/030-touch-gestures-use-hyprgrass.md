@@ -9,17 +9,22 @@ the one thing the compositor cannot do.
 |---|---|
 | 3 fingers sideways | scrolls the tape, under the fingers |
 | 3 fingers up / down | the workspace above / below, under the fingers |
-| 4 fingers down | closes the focused window |
+| 4 fingers down, a quarter of the screen | closes the window under them |
 | hold 3 fingers, drag | moves the window under them (floating: under the fingers; tiled: it swaps into the place of the tiled window they are over) |
 | hold 4 fingers, drag | resizes the window under them (tiled: column width and row height) |
 | swipe up from the bottom edge | shows the on-screen keyboard |
 | swipe in from a side edge, or unfold | hides it |
 
 `lib/touch.lua` is the gestures, `lib/tablet.lua` the keyboard and the fold.
-`conf/autostart.lua` loads the plugin with `hyprpm reload`, and loading it
-reloads the config, which is when `lib/touch.lua` finds `hl.plugin.hyprgrass`
-and registers. Without the plugin both modules register nothing and the config
-loads as before.
+On a machine with a touchscreen, `lib/touch.lua` runs `hyprpm reload` at
+session start. Loading the plugin reloads the config, which is when it finds
+`hl.plugin.hyprgrass` and registers. Without the plugin both modules register
+nothing and the config loads as before; without a touchscreen hyprpm is not run.
+
+Every gesture that acts on a window picks the one under the fingers, not the
+focused one: hyprgrass holds the touches back, so Hyprland never focuses what
+they land on. Close is therefore Lua too, and loses the built-in action's live
+shrink.
 
 ## Why a plugin
 
