@@ -137,15 +137,16 @@ local function has_touchscreen()
 end
 
 function M.setup()
-    if not has_touchscreen() then return end
-
-    -- Loading the plugin reloads the config, which is when the rest of this runs.
+    -- The first parse can come before the input devices exist, so the check is
+    -- made when the session starts. Loading the plugin reloads the config.
     hl.on("hyprland.start", function()
-        hl.exec_cmd("command -v hyprpm >/dev/null && hyprpm reload")
+        if has_touchscreen() then
+            hl.exec_cmd("command -v hyprpm >/dev/null && hyprpm reload")
+        end
     end)
 
     local hg = hl.plugin and hl.plugin.hyprgrass
-    if not hg then return end
+    if not hg or not has_touchscreen() then return end
 
     hg.gesture({
         pattern = { kind = "swipe", fingers = 3, direction = "horizontal" },
