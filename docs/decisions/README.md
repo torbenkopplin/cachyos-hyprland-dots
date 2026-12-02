@@ -29,7 +29,7 @@ So the **Settled against** sections are the load-bearing half of this directory.
 | # | Decision | Settled |
 |---|---|---|
 | 001 | [Deploy by symlink, one file at a time, and be reversible](001-links-not-copies.md) | 2026-08-15 |
-| 002 | [The Hyprland config is Lua, split into options, conf and lib](002-hyprland-config-is-lua.md) | 2026-08-15 |
+| 002 | [The Hyprland config is Lua, split into options, conf and lib](002-hyprland-config-is-lua.md) — "no plugins" amended by [030](030-touch-gestures-use-hyprgrass.md) | 2026-08-15 |
 | 003 | [Workspace numbers are arithmetic, not a selector](003-workspace-numbers-are-arithmetic.md) — bands narrowed to opt-in by [025](025-bands-are-opt-in.md) | 2026-08-18 |
 | 004 | [Edges are read from the layout, not inferred from a failed dispatch](004-edges-are-read-not-inferred.md) — mechanism superseded by [024](024-the-edge-is-the-dispatch-that-did-nothing.md) | 2026-08-18 |
 | 005 | [Per-monitor column width, applied as focus crosses monitors](005-per-monitor-column-width.md) | 2026-08-18 |
@@ -53,10 +53,11 @@ So the **Settled against** sections are the load-bearing half of this directory.
 | 023 | [The built-in panel is never the last output](023-the-panel-is-never-the-last-output.md) | 2026-09-10 |
 | 024 | [The edge is the dispatch that did nothing](024-the-edge-is-the-dispatch-that-did-nothing.md) | 2026-08-19, written down 2026-09-15 |
 | 025 | [Bands are opt-in; by default workspaces belong to no monitor](025-bands-are-opt-in.md) | 2026-09-22 |
-| 026 | [Rotation follows the sensor, because the fold cannot be seen](026-rotation-follows-the-sensor.md) | 2026-10-24 |
+| 026 | [Rotation follows the sensor, because the fold cannot be seen](026-rotation-follows-the-sensor.md) — the fold is visible from kernel 7.3.6, see [030](030-touch-gestures-use-hyprgrass.md) | 2026-10-24 |
 | 027 | [The cursor comes from the repos: Vimix, not Bibata](027-the-cursor-comes-from-the-repos.md) | 2026-11-04 |
 | 028 | [The bar is one glass pill, and it is as wide as its content](028-the-bar-is-one-pill.md) | 2026-11-15 |
 | 029 | [A design bundles palette, shape and material, and is swapped whole](029-designs-bundle-shape-and-material.md) | 2026-11-25 |
+| 030 | [Touch gestures come from hyprgrass, and the keyboard is summoned](030-touch-gestures-use-hyprgrass.md) | 2026-12-02 |
 
 ## Settled against, in one place
 
@@ -88,6 +89,9 @@ The dead ends, and where the reasoning is. Read these before rebuilding one.
 | `rustup` in the package list | `Conflicts With: rust cargo` plus `--noconfirm` would silently swap a working toolchain for one that ships none | [015](015-pacman-first.md) |
 | Inferring an edge from a failed focus dispatch (`ok = false`) | The scrolling layout reports "no column that way" as a success and "no row that way" as an error, so only half of it is detectable. Still in force — [024](024-the-edge-is-the-dispatch-that-did-nothing.md) reads the compositor's state after the dispatch, never its return value | [004](004-edges-are-read-not-inferred.md), [024](024-the-edge-is-the-dispatch-that-did-nothing.md) |
 | `m~n` / `m±1` for per-monitor workspaces | The first is not valid syntax and answers `ok`; the second walks only workspaces that already exist | [003](003-workspace-numbers-are-arithmetic.md) |
+| A daemon reading `/dev/input` for touch gestures | Needs the `input` group (every process can then read the keyboard), and can neither keep the touches from the app underneath nor drag a window smoothly | [030](030-touch-gestures-use-hyprgrass.md) |
+| hyprgrass's long-press mouse binds for move and resize | They start the drag before the pointer is under the fingers, so they take the window the pointer was last over | [030](030-touch-gestures-use-hyprgrass.md) |
+| Showing the on-screen keyboard on text focus | It showed once a session, and a terminal keeps its text input on, so it comes up for every focused terminal | [030](030-touch-gestures-use-hyprgrass.md) |
 | Sandboxing the installer with `HOME` | `HOME` and `XDG_CONFIG_HOME` are two different roots and overriding one relinked a live desktop into `/tmp`. `--root` instead | [012](012-installer-is-data-plus-an-engine.md) |
 
 ## Adding one

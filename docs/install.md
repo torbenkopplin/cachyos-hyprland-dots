@@ -345,6 +345,8 @@ config/hypr/
     ws.lua            per-monitor workspace bands: which id a number key means
     supertap.lua      tap-SUPER launcher
     bar.lua           bar visibility driven by panel layer events
+    touch.lua         touchscreen gestures, through the hyprgrass plugin
+    tablet.lua        on-screen keyboard, and the fold switch that hides it
 config/noctalia/
   00-shell.toml       shell behaviour, launcher, vim keys in shell surfaces
   10-bar.toml         the bar

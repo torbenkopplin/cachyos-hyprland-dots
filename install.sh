@@ -140,12 +140,13 @@ fi
 (( DO_UPDATE ))   && do_update
 
 # do_packages returns non-zero when there is no package manager to talk to, and
-# the four steps after it are all downstream of one having run.
+# the steps after it are all downstream of one having run.
 if (( DO_PACKAGES )) && do_packages; then
     do_npm_globals
     do_claude
     do_fish
     do_services
+    do_hypr_plugins
 fi
 
 (( DO_NVIM ))     && do_nvim

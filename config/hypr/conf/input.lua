@@ -79,3 +79,6 @@ hl.config({
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
 hl.gesture({ fingers = 4, direction = "vertical",   action = "workspace" })
+
+-- Touchscreen gestures; it loads hyprgrass itself, and only with a touchscreen.
+require("lib.touch").setup()

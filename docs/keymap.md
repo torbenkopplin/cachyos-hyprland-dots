@@ -206,6 +206,30 @@ Both aliases work from every keyboard, and the laptop's built-in one keeps
 020](decisions/020-the-print-key-is-remapped-below-hyprland.md), including the
 one press in four that still came through unremapped.
 
+## Touch
+
+The touchpad and the touchscreen share one model: sideways is the tape,
+vertical is the workspaces.
+
+| Touchpad | Action |
+|---|---|
+| 3 fingers sideways | Scroll the tape |
+| 4 fingers up / down | Workspace above / below |
+
+The touchscreen needs the hyprgrass plugin, which `./install.sh --packages`
+builds on a machine with a touchscreen ([030](decisions/030-touch-gestures-use-hyprgrass.md)).
+Anything that moves stays under your fingers.
+
+| Touchscreen | Action |
+|---|---|
+| 3 fingers sideways | Scroll the tape |
+| 3 fingers up / down | Workspace above / below |
+| 4 fingers down, a quarter of the screen | Close the window under them |
+| Hold 3 fingers, then drag | Move the window under them. A tiled one swaps into the place of the window you let go over |
+| Hold 4 fingers, then drag | Resize the window under them |
+| Swipe up from the bottom edge | On-screen keyboard — convertibles with `tablet.setup()` in host.lua |
+| Swipe in from the left or right edge | Hide the keyboard (unfolding hides it too) |
+
 ---
 
 See also: [design notes](design.md) for *why* the directional keys behave the

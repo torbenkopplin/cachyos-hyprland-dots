@@ -352,6 +352,27 @@ means Hyprland had no enabled output. The Hyprland log itself is in
 `/run/user/1000/hypr/` and dies with the session, so on a session you had to
 reboot, that grep and the `pam_unix` timings are all the evidence there is.
 
+### Touch, on a machine with a touchscreen
+
+[Decision 030](docs/decisions/030-touch-gestures-use-hyprgrass.md).
+`hyprctl plugin list` names hyprgrass, or none of this registers.
+
+- [ ] 3 fingers sideways: the tape moves with the fingers, not behind them.
+- [ ] 3 fingers up / down: the workspace above / below, following the fingers.
+- [ ] 4 fingers down on an **unfocused** throwaway window, a quarter of the
+      screen: that window closes, not the focused one. A shorter pull does nothing.
+- [ ] Hold 3 fingers on a window that is **not** focused, then drag: that window
+      moves, not the focused one. Over another tiled window, they swap.
+- [ ] Hold 4 fingers on a window, then drag: it resizes.
+- [ ] None of these opens a context menu or scrolls the app underneath.
+
+With `tablet.setup()` in `host.lua`:
+
+- [ ] Swipe up from the bottom edge: the keyboard comes up in your `KB_LAYOUT`.
+- [ ] Swipe in from the left or the right edge: it goes, without typing a key.
+- [ ] Show it, fold, unfold: unfolding hides it.
+- [ ] Tap into a text field: no keyboard comes up by itself.
+
 Only after `./install.sh --login`
 ([decision 016](docs/decisions/016-greetd-instead-of-plasmalogin.md)):
 

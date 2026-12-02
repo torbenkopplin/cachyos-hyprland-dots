@@ -1,6 +1,7 @@
 # 002 — The Hyprland config is Lua, split into options, conf and lib
 
-**Settled 2026-08-15.** Status: in force.
+**Settled 2026-08-15.** Status: in force. "No plugins" is amended by
+[030](030-touch-gestures-use-hyprgrass.md): hyprgrass, for touchscreen gestures.
 
 `hyprland.lua` requires `conf/*` in a fixed order, and `conf/binds.lua` calls
 into `lib/*` for the behaviour Hyprland does not have. No plugins.
