@@ -85,7 +85,7 @@ item() {
 
     candidate=$title
     n=1
-    while cut -f1 <"$map" | grep -qxF "$candidate"; do
+    while grep -qxF "$candidate" <<<"$(cut -f1 <"$map")"; do
         n=$((n + 1))
         candidate="$title ($n)"
     done
