@@ -2,6 +2,9 @@
 
 **Settled 2026-10-24** on an HP ENVY x360 Convertible 15-eu0xxx, kernel
 7.2.9-2-cachyos, Hyprland 0.56.2, iio-sensor-proxy 3.9. Status: in force.
+From kernel 7.3.6 the fold is visible, as "AMD SFH tablet mode switch"
+([030](030-touch-gestures-use-hyprgrass.md)). The rotation still follows the
+sensor; gating it on that switch is the option under "Settled against" below.
 
 The built-in panel turns as the device turns. `lib/rotate.lua` owns the policy;
 `bin/hypr-autorotate` reads the accelerometer through iio-sensor-proxy and
