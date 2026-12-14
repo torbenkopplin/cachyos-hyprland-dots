@@ -29,8 +29,10 @@ The contract gives nowhere in a result line to hide machine-readable data:
 and **both halves are shown**. So the line carries only what you should read, and
 the payload goes into a side map in `$XDG_RUNTIME_DIR` keyed by the title.
 
-That also settles the quoting question: a network name or a device id never
-reaches a shell at all, because it is only ever read back out of the map file.
+That also settles the quoting question for the payload: a device id or a
+connection key never reaches a shell, because it is only ever read back out of
+the map file. The title (a network or device name) does, as `{selection}`,
+which Noctalia 5.7 shell-quotes itself.
 
 `noct-check provider-run` measures the budget and fails a provider that leaks an
 address into the visible line.

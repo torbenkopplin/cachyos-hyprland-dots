@@ -524,6 +524,32 @@ check_designs() {
     verdict designs "every design checks out: known tables and keys, right types" "${problems[@]}"
 }
 
+# Every launcher `exec`, run the way Noctalia 5.7 runs it: {selection} replaced
+# with the line single-quoted, through `sh -c`. The binary is swapped for a
+# probe that resolves the last argument through noct-common.sh's map.
+check_launcher_exec() {
+    local toml=config/noctalia/20-launcher.toml tmp line quoted exec run got
+    local -a problems=()
+    tmp=$(mktemp -d) || { fail launcher-exec "no temp dir"; return; }
+    cat >"$tmp/probe" <<EOF
+#!/usr/bin/env bash
+. "$REPO/bin/noct-common.sh"; provider lint; payload "\${!#}"
+EOF
+    chmod +x "$tmp/probe"
+    line=$(XDG_RUNTIME_DIR=$tmp bash -c '. bin/noct-common.sh; provider lint; begin_list
+        item "Connect  it'\''s \"a\" \$(x); b & c" "paired · 87%" "connect:AA:BB"')
+    quoted="'${line//\'/\'\\\'\'}'"
+
+    while IFS= read -r exec; do
+        [[ $exec == *'{selection}'* ]] || { problems+=("exec without {selection}: $exec"); continue; }
+        run=${exec//\{selection\}/"$quoted"}
+        got=$(cd "$tmp" && XDG_RUNTIME_DIR=$tmp PATH=$tmp:$PATH sh -c "probe ${run#* }" 2>&1)
+        [[ $got == connect:AA:BB ]] || problems+=("$exec -- resolved to '${got}', not the recorded payload (quotes around {selection}?)")
+    done < <(sed -n 's/^exec[[:space:]]*=[[:space:]]*"\(.*\)"[[:space:]]*$/\1/p' "$toml" | sed 's/\\"/"/g')
+    rm -rf "$tmp"
+    verdict launcher-exec "every launcher exec hands its act the line Noctalia 5.7 quotes" "${problems[@]}"
+}
+
 CHECKS=(
     "shell-syntax|check_shell_syntax|every shell script parses"
     "shellcheck|check_shellcheck|no shellcheck warnings above the exception list"
@@ -539,6 +565,7 @@ CHECKS=(
     "decisions-index|check_decisions_index|the decisions log and its index agree"
     "no-secrets|check_no_secrets|no credential, address or copy-me file is tracked"
     "designs|check_designs|every design checks out: known tables and keys, right types"
+    "launcher-exec|check_launcher_exec|every launcher exec resolves a quoted selection to its payload"
 )
 
 if [[ ${1-} == --list ]]; then

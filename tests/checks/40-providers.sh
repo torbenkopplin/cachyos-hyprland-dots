@@ -6,6 +6,8 @@ noct_register provider-resolve pure check_provider_resolve \
     "every provider binary resolves under the session PATH"
 noct_register provider-run     pure check_provider_run \
     "every provider answers, in time, without leaking a payload"
+noct_register provider-exec    pure check_provider_exec \
+    "Noctalia quotes {selection} itself, as the bare exec lines need"
 
 launcher_toml() { printf '%s' "$CONFIG_HOME/noctalia/20-launcher.toml"; }
 
@@ -105,5 +107,20 @@ check_provider_run() {
     else
         fail provider-run "${#problems[@]} provider(s) unusable from the launcher"
         local p; for p in "${problems[@]}"; do info "$p"; done
+    fi
+}
+
+# 20-launcher.toml passes {selection} bare because Noctalia 5.7 shell-quotes it.
+# An older Noctalia inserts it raw, so a device or network name runs as shell.
+check_provider_exec() {
+    require_cmd provider-exec noctalia || return
+    local have
+    have=$(noctalia --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+    [[ -n $have ]] || { skip provider-exec "noctalia --version printed no version"; return; }
+    if [[ $(printf '%s\n' 5.7.0 "$have" | sort -V | head -1) == 5.7.0 ]]; then
+        pass provider-exec "Noctalia $have quotes {selection} itself"
+    else
+        fail provider-exec "Noctalia $have inserts {selection} raw: a picked name runs as shell"
+        info "20-launcher.toml needs Noctalia 5.7.0 or later; update it before using the launcher providers"
     fi
 }
