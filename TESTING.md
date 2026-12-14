@@ -159,10 +159,11 @@ is overriding it.
 
 ## 5. Launcher providers — `bin/noct-*` + `20-launcher.toml`
 
-`noct-check provider-resolve provider-run` covers everything mechanical: each
+`noct-check provider-resolve provider-run provider-exec` covers listing: each
 provider findable the way the *launcher* finds it, answering, answering inside the
-two-second budget, and keeping device ids out of the visible line. Two things it
-cannot do:
+two-second budget, keeping device ids out of the visible line, and a Noctalia that
+quotes `{selection}` itself. `tests/lint.sh launcher-exec` covers activation as
+far as the payload lookup; none of them runs an `act`. Two things they cannot do:
 
 - [ ] Two devices with the **same name** both stay selectable (the second gets a
       ` (2)` suffix). Only testable with a duplicate.

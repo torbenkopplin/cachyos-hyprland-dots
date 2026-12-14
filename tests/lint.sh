@@ -524,6 +524,44 @@ check_designs() {
     verdict designs "every design checks out: known tables and keys, right types" "${problems[@]}"
 }
 
+# Every launcher `exec` that takes {selection}, run the way Noctalia 5.7 runs
+# it: the line single-quoted, through `sh -c`. The binary is swapped for a
+# probe that resolves the last argument through noct-common.sh's map.
+check_launcher_exec() {
+    command -v python3 >/dev/null 2>&1 || { skip launcher-exec "no python3"; return; }
+    local toml=config/noctalia/20-launcher.toml tmp line quoted exec run got execs n=0
+    local -a problems=()
+    execs=$(python3 -I - "$toml" <<'EOF'
+import sys, tomllib
+with open(sys.argv[1], "rb") as f:
+    entries = tomllib.load(f).get("shell", {}).get("launcher", {}).get("dmenu", {}).get("entry", {})
+for e in entries.values():
+    if "{selection}" in e.get("exec", ""):
+        print(e["exec"])
+EOF
+) 2>/dev/null || { fail launcher-exec "could not read $toml"; return; }
+    tmp=$(mktemp -d) || { fail launcher-exec "no temp dir"; return; }
+    trap 'rm -rf "$tmp"; trap - RETURN' RETURN
+    cat >"$tmp/probe" <<EOF
+#!/usr/bin/env bash
+. "$REPO/bin/noct-common.sh"; provider lint; payload "\${!#}"
+EOF
+    chmod +x "$tmp/probe"
+    line=$(XDG_RUNTIME_DIR=$tmp bash -c '. bin/noct-common.sh; provider lint; begin_list
+        item "Connect  it'\''s (x); b & c" "paired · 87%" "connect:AA:BB"')
+    quoted="'${line//\'/\'\\\'\'}'"
+
+    while IFS= read -r exec; do
+        [[ -n $exec ]] || continue
+        n=$((n + 1))
+        run=${exec//\{selection\}/"$quoted"}
+        got=$(cd "$tmp" && XDG_RUNTIME_DIR=$tmp PATH=$tmp:$PATH sh -c "probe ${run#* }" 2>&1)
+        [[ $got == connect:AA:BB ]] || problems+=("$exec -- resolved to '${got}', not the recorded payload (quotes around {selection}?)")
+    done <<<"$execs"
+    (( n > 0 )) || problems+=("$toml has no exec that takes {selection}")
+    verdict launcher-exec "$n launcher execs hand their act the line Noctalia 5.7 quotes" "${problems[@]}"
+}
+
 CHECKS=(
     "shell-syntax|check_shell_syntax|every shell script parses"
     "shellcheck|check_shellcheck|no shellcheck warnings above the exception list"
@@ -539,6 +577,7 @@ CHECKS=(
     "decisions-index|check_decisions_index|the decisions log and its index agree"
     "no-secrets|check_no_secrets|no credential, address or copy-me file is tracked"
     "designs|check_designs|every design checks out: known tables and keys, right types"
+    "launcher-exec|check_launcher_exec|every launcher exec resolves a quoted selection to its payload"
 )
 
 if [[ ${1-} == --list ]]; then

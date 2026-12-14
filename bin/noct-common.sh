@@ -7,7 +7,8 @@
 #            A tab splits the line into "title <TAB> description", and BOTH
 #            halves are shown to you.
 #   exec     runs on activation with {selection} replaced by the whole
-#            selected line, tab included.
+#            selected line, tab included, as one shell-quoted word (Noctalia
+#            5.7+). Quoting it again in `exec` passes the quotes through.
 #
 # That leaves nowhere in the line to hide a machine-readable payload: anything
 # we put there is displayed. Stuffing a device id or a base64 blob into the
@@ -21,10 +22,8 @@
 #            -> records "Sony WH-1000XM4 <TAB> disconnect:AA:BB:..."
 #   act:   payload "$selected_line"   -> "disconnect:AA:BB:..."
 #
-# This also settles the quoting question. Titles are sanitised of characters
-# that would break out of the double quotes in `exec`, and a network name or
-# device id never reaches a shell at all -- it is only ever read back out of
-# the map file.
+# The payload never reaches a shell; it is only ever read back out of the map
+# file. The title does, as {selection}, quoted by Noctalia.
 #
 # The two-second rule
 # -------------------
@@ -59,8 +58,8 @@ _map_file() {
 # Emitting candidates
 # ---------------------------------------------------------------------------
 
-# Strip characters that have meaning inside the double quotes of `exec`, plus
-# the tab and newline that would corrupt the field structure.
+# Strip " $ ` and \ from a title (payload() hands the key to `awk -v`, which
+# expands backslashes), plus the tab and newline that split the fields.
 _safe() { printf '%s' "$1" | tr -d '"$`\\' | tr -d '\t\n'; }
 
 # provider <id> -- name the map this script reads or writes. Both `list` and

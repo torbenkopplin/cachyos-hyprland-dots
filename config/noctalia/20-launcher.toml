@@ -3,7 +3,8 @@
 ## Each entry is a dmenu-style provider: `command` prints one candidate per
 ## line, `exec` runs when you pick one, with {selection} replaced by the whole
 ## selected line. A tab in a line splits it into title and subtitle, and both
-## halves are shown.
+## halves are shown. Noctalia 5.7+ inserts {selection} already shell-quoted,
+## so it stays bare in `exec`: quotes around it reach the script as text.
 ##
 ## The scripts behind these live in bin/ and are installed to ~/.local/bin.
 ## Because every part of the emitted line is visible, none of it carries a
@@ -27,7 +28,7 @@ prefix  = "aout"
 glyph   = "volume"
 global  = false
 command = "noct-audio list sinks"
-exec    = "noct-audio act sinks \"{selection}\""
+exec    = "noct-audio act sinks {selection}"
 
 ## Audio input -- SUPER+CTRL+I
 [shell.launcher.dmenu.entry.ain]
@@ -36,7 +37,7 @@ prefix  = "ain"
 glyph   = "microphone"
 global  = false
 command = "noct-audio list sources"
-exec    = "noct-audio act sources \"{selection}\""
+exec    = "noct-audio act sources {selection}"
 
 ## Bluetooth -- SUPER+CTRL+B
 [shell.launcher.dmenu.entry.bt]
@@ -45,7 +46,7 @@ prefix  = "bt"
 glyph   = "bluetooth"
 global  = false
 command = "noct-bluetooth list"
-exec    = "noct-bluetooth act \"{selection}\""
+exec    = "noct-bluetooth act {selection}"
 
 ## Networks -- SUPER+CTRL+N
 [shell.launcher.dmenu.entry.net]
@@ -54,7 +55,7 @@ prefix  = "net"
 glyph   = "wifi"
 global  = false
 command = "noct-network list"
-exec    = "noct-network act \"{selection}\""
+exec    = "noct-network act {selection}"
 
 ## Power profile, night light, caffeine -- SUPER+CTRL+P
 [shell.launcher.dmenu.entry.power]
@@ -63,7 +64,7 @@ prefix  = "power"
 glyph   = "battery"
 global  = false
 command = "noct-power list"
-exec    = "noct-power act \"{selection}\""
+exec    = "noct-power act {selection}"
 
 ## Screen brightness presets, per screen and for all of them -- SUPER+CTRL+S
 ## The last entry opens the control centre's monitor tab for a slider.
@@ -73,7 +74,7 @@ prefix  = "bright"
 glyph   = "brightness-up"
 global  = false
 command = "noct-brightness list"
-exec    = "noct-brightness act \"{selection}\""
+exec    = "noct-brightness act {selection}"
 
 ## Colour schemes -- SUPER+CTRL+T
 ##
@@ -87,7 +88,7 @@ prefix  = "theme"
 glyph   = "palette"
 global  = false
 command = "noct-theme list"
-exec    = "noct-theme act \"{selection}\""
+exec    = "noct-theme act {selection}"
 
 ## Swap the whole look -- palette, corners, borders, glass -- in one pick. The
 ## designs are TOML files in ~/.config/noct-design/; see docs/theming.md#designs.
@@ -97,4 +98,4 @@ prefix  = "design"
 glyph   = "layout-board"
 global  = false
 command = "noct-design list"
-exec    = "noct-design act \"{selection}\""
+exec    = "noct-design act {selection}"
