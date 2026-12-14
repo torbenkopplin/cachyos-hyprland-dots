@@ -95,8 +95,8 @@ if status is-interactive # Commands to run in interactive sessions can go here
   alias diff='git diff'
 
   # Work specific
-  alias cbe='veracrypt /mnt/data/cloudbackend && cd /run/media/veracrypt1'
-  alias cbeoff='veracrypt -u /run/media/veracrypt1'
+  alias dev='veracrypt /mnt/data/cloudbackend && cd /run/media/veracrypt1'
+  alias devoff='veracrypt -u /run/media/veracrypt1'
 
   # Shelly -- CachyOS's package manager. One tool for the repositories, the
   # AUR, Flatpaks and AppImages, which is why install.sh reaches for it before
