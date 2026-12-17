@@ -62,7 +62,7 @@ shell_files() {
         case $f in
             *.sh) printf '%s\n' "$f" ;;
             *.fish|*.lua|*.md|*.toml|*.json|*.tsv|*.py|*.conf|*.js) ;;
-            *) [[ -f $f ]] && head -c 40 "$f" | grep -qE '^#!.*(bash|sh)$|^#!.*(bash|sh) ' \
+            *) [[ -f $f ]] && grep -qE '^#!.*(bash|sh)$|^#!.*(bash|sh) ' <<<"$(head -c 40 "$f")" \
                    && printf '%s\n' "$f" ;;
         esac
     done
@@ -79,7 +79,7 @@ py_files() {
         case $f in
             *.py) printf '%s\n' "$f" ;;
             *.*)  ;;
-            *) [[ -f $f ]] && head -c 40 "$f" | grep -qE '^#!.*python' && printf '%s\n' "$f" ;;
+            *) [[ -f $f ]] && grep -qE '^#!.*python' <<<"$(head -c 40 "$f")" && printf '%s\n' "$f" ;;
         esac
     done
 }
