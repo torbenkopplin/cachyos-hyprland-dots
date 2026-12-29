@@ -1,0 +1,267 @@
+# ~/.config/umbriel/config.toml -- the Hyprland setup in config/hypr, on Umbriel.
+#
+# Same keys, same tape. What config/hypr needs lib/nav.lua, lib/ws.lua,
+# lib/colwidth.lua and WSBANDS for is built in here: workspaces belong to an
+# output, and focus hands off at the edge of the tape by itself.
+#
+# Check an edit with `umbriel config validate`; saving applies it.
+# Reference: https://docs.noctalia.dev/umbriel/
+
+# Relative paths resolve beside ~/.config/umbriel/config.toml, symlink or not.
+# Later files win and this file wins over all of them, so anything a machine or
+# the palette may change belongs in look.toml rather than here.
+[include]
+files = ["look.toml"]
+
+[include.optional]
+files = [
+  "generated-colors.toml", # the palette, rendered by Noctalia (40-templates.toml)
+  "host.toml",             # monitors and per-machine settings; see host.toml.example
+]
+
+[general]
+# The bar has no reserved space, so left up it would cover the windows. Hide it
+# once the shell answers; Mod+B brings it back.
+autostart = [
+  "systemctl --user start noctalia.service",
+  "for i in $(seq 50); do noctalia msg bar-hide && break; sleep 0.2; done",
+]
+
+[environment]
+QT_QPA_PLATFORM = "wayland;xcb"
+QT_QPA_PLATFORMTHEME = "qt6ct"
+TERMINAL = "kitty -1"
+TERMINAL_FLOAT = "kitty --class scratchterm"
+EDITOR = "nvim"
+VISUAL = "nvim"
+MANPAGER = "bat -plman"
+
+# ==============================================================================
+# Input
+
+[input.keyboard]
+layout = "se"
+options = "caps:ctrl_modifier"
+repeat_rate = 40
+repeat_delay = 250
+
+[input.touchpad]
+natural_scroll = true
+disable_while_typing = true
+click_method = "clickfinger"
+scroll_factor = 0.6
+
+[input.touchpad.gestures.four_finger]
+up = "workspaces"
+down = "workspaces"
+
+[input.cursor]
+theme = "Vimix-cursors"
+follows_focus = true
+hide_when_typing = true
+hide_timeout_ms = 5000
+
+# ==============================================================================
+# Layout
+
+[layout]
+extent_presets = [0.25, 0.333, 0.5, 0.667, 0.75, 1.0]
+
+# ==============================================================================
+# Keybinds
+
+[keybinds]
+
+# Launcher
+"Mod" = "spawn noctalia msg panel-toggle launcher"
+"Mod+Space" = { action = 'spawn noctalia msg panel-toggle launcher', repeat = false }
+
+# Focus: off the end of the tape is the next monitor, off the end of a column
+# the next workspace.
+"Mod+H" = "window-focus-or-output-left"
+"Mod+Left" = "window-focus-or-output-left"
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+K" = "window-focus-or-workspace-up"
+"Mod+Up" = "window-focus-or-workspace-up"
+"Mod+L" = "window-focus-or-output-right"
+"Mod+Right" = "window-focus-or-output-right"
+
+# The window, with the same handoff. H/L take the whole column with them;
+# Mod+I first splits a window out of its stack.
+"Mod+Shift+H" = "window-move-or-output-left"
+"Mod+Shift+Left" = "window-move-or-output-left"
+"Mod+Shift+J" = "window-move-or-workspace-down"
+"Mod+Shift+Down" = "window-move-or-workspace-down"
+"Mod+Shift+K" = "window-move-or-workspace-up"
+"Mod+Shift+Up" = "window-move-or-workspace-up"
+"Mod+Shift+L" = "window-move-or-output-right"
+"Mod+Shift+Right" = "window-move-or-output-right"
+
+# The whole column
+"Mod+Ctrl+H" = "window-move-or-output-left"
+"Mod+Ctrl+Left" = "window-move-or-output-left"
+"Mod+Ctrl+J" = "column-move-to-workspace-next"
+"Mod+Ctrl+Down" = "column-move-to-workspace-next"
+"Mod+Ctrl+K" = "column-move-to-workspace-previous"
+"Mod+Ctrl+Up" = "column-move-to-workspace-previous"
+"Mod+Ctrl+L" = "window-move-or-output-right"
+"Mod+Ctrl+Right" = "window-move-or-output-right"
+
+# Straight to another monitor
+"Mod+Ctrl+Shift+H" = "window-move-to-output-left"
+"Mod+Ctrl+Shift+Left" = "window-move-to-output-left"
+"Mod+Ctrl+Shift+J" = "window-move-to-output-down"
+"Mod+Ctrl+Shift+Down" = "window-move-to-output-down"
+"Mod+Ctrl+Shift+K" = "window-move-to-output-up"
+"Mod+Ctrl+Shift+Up" = "window-move-to-output-up"
+"Mod+Ctrl+Shift+L" = "window-move-to-output-right"
+"Mod+Ctrl+Shift+Right" = "window-move-to-output-right"
+
+# Columns
+"Mod+O" = "window-consume-from-right"
+"Mod+I" = "window-consume-or-expel-right" # stacks to the right if already alone
+"Mod+Z" = "column-center"
+"Mod+G" = { action = 'column-toggle-tabbed', repeat = false }
+
+# Sizing. On a Swedish layout Mod+equal is Shift+0, hence Shift+Plus.
+"Mod+Plus" = "window-cycle-primary-extent"
+"Mod+Minus" = "window-cycle-primary-extent-back"
+"Mod+Shift+Plus" = "window-modify-primary-extent +0.05"
+"Mod+Shift+Minus" = "window-modify-primary-extent -0.05"
+
+"Mod+R" = { action = 'submap resize', repeat = false }
+"submap[resize],H" = "window-modify-primary-extent -0.02"
+"submap[resize],Left" = "window-modify-primary-extent -0.02"
+"submap[resize],L" = "window-modify-primary-extent +0.02"
+"submap[resize],Right" = "window-modify-primary-extent +0.02"
+"submap[resize],K" = "window-modify-secondary-extent -0.02"
+"submap[resize],Up" = "window-modify-secondary-extent -0.02"
+"submap[resize],J" = "window-modify-secondary-extent +0.02"
+"submap[resize],Down" = "window-modify-secondary-extent +0.02"
+"submap[resize],W" = "window-cycle-primary-extent"
+"submap[resize],Escape" = "submap reset"
+"submap[resize],Return" = "submap reset"
+
+# Window state
+"Mod+BackSpace" = { action = 'window-close', repeat = false }
+"Mod+Q" = { action = 'window-close', repeat = false }
+"Mod+Shift+Q" = { action = 'window-kill', repeat = false }
+"Mod+F" = { action = 'window-toggle-fullscreen', repeat = false }
+"Mod+M" = { action = 'window-toggle-maximize', repeat = false }
+"Mod+V" = { action = 'window-toggle-floating', repeat = false }
+"Mod+P" = { action = 'window-toggle-pinned', repeat = false }
+"Mod+Tab" = { action = 'spawn noctalia msg window-switcher', repeat = false }
+
+# Workspaces: the n-th on this monitor. There is always one empty workspace at
+# the end, and a number past it lands there.
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+0" = "workspace-switch --index 10"
+# Shift sends the window and stays.
+"Mod+Shift+1" = "window-move-to-workspace-silent --index 1"
+"Mod+Shift+2" = "window-move-to-workspace-silent --index 2"
+"Mod+Shift+3" = "window-move-to-workspace-silent --index 3"
+"Mod+Shift+4" = "window-move-to-workspace-silent --index 4"
+"Mod+Shift+5" = "window-move-to-workspace-silent --index 5"
+"Mod+Shift+6" = "window-move-to-workspace-silent --index 6"
+"Mod+Shift+7" = "window-move-to-workspace-silent --index 7"
+"Mod+Shift+8" = "window-move-to-workspace-silent --index 8"
+"Mod+Shift+9" = "window-move-to-workspace-silent --index 9"
+"Mod+Shift+0" = "window-move-to-workspace-silent --index 10"
+"Mod+Section" = { action = 'workspace-focus-last', repeat = false } # the key left of 1
+
+# Scratchpad. Alt as well: the MX Keys sends Super+Shift+S for its screenshot key.
+"Mod+S" = { action = 'scratchpad-toggle', repeat = false }
+"Mod+Shift+S" = { action = 'window-move-to-scratchpad', repeat = false }
+"Mod+Alt+S" = { action = 'window-move-to-scratchpad', repeat = false }
+
+# Applications
+"Mod+T" = { action = 'spawn kitty -1', repeat = false }
+"Mod+Return" = { action = 'spawn kitty -1', repeat = false }
+"Mod+Shift+Return" = { action = 'spawn kitty --class scratchterm', repeat = false }
+"Mod+E" = { action = 'spawn nautilus', repeat = false }
+"Mod+Shift+B" = { action = 'spawn firefox', repeat = false }
+
+# Shell
+"Mod+A" = { action = 'spawn noctalia msg panel-toggle control-center', repeat = false }
+"Mod+N" = { action = 'spawn noctalia msg panel-toggle control-center notifications', repeat = false }
+"Mod+X" = { action = 'spawn noctalia msg panel-toggle clipboard', repeat = false }
+"Mod+W" = { action = 'spawn noctalia msg panel-toggle wallpaper', repeat = false }
+"Mod+Shift+W" = { action = 'spawn noctalia msg panel-toggle noctalia/wallhaven:browser', repeat = false }
+"Mod+Comma" = { action = 'spawn noctalia msg settings-toggle', repeat = false }
+"Mod+B" = { action = 'spawn noctalia msg bar-toggle', repeat = false }
+"Mod+Escape" = { action = 'spawn noctalia msg panel-toggle session', repeat = false }
+"Mod+Ctrl+Escape" = { action = 'spawn noctalia msg session lock', repeat = false }
+
+# System control, through the launcher
+"Mod+Ctrl+O" = { action = 'spawn noctalia msg panel-toggle launcher "/aout "', repeat = false }
+"Mod+Ctrl+I" = { action = 'spawn noctalia msg panel-toggle launcher "/ain "', repeat = false }
+"Mod+Ctrl+B" = { action = 'spawn noctalia msg panel-toggle launcher "/bt "', repeat = false }
+"Mod+Ctrl+N" = { action = 'spawn noctalia msg panel-toggle launcher "/net "', repeat = false }
+"Mod+Ctrl+P" = { action = 'spawn noctalia msg panel-toggle launcher "/power "', repeat = false }
+"Mod+Ctrl+T" = { action = 'spawn noctalia msg panel-toggle launcher "/theme "', repeat = false }
+
+# Hardware keys
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true, repeat = false }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true, repeat = false }
+
+# Screenshots
+"Print" = { action = 'spawn noctalia msg screenshot-region', repeat = false }
+"Mod+Print" = { action = 'spawn noctalia msg screenshot-fullscreen', repeat = false }
+"Ctrl+Print" = { action = 'spawn noctalia msg screenshot-fullscreen', repeat = false }
+"Mod+C" = { action = 'spawn hyprpicker -a -n', repeat = false }
+
+# Mouse. Mod+drag moves and Mod+right-drag resizes without a bind.
+"Mod+WheelDown" = "layout-scroll-right"
+"Mod+WheelUp" = "layout-scroll-left"
+"Mod+Shift+WheelDown" = "workspace-next"
+"Mod+Shift+WheelUp" = "workspace-previous"
+
+# ==============================================================================
+# Rules: dialogs float instead of claiming a column
+
+[[window_rule]]
+match.app_id = "^(org[.]kde[.]polkit-kde-authentication-agent-1|xdg-desktop-portal-gtk|nm-connection-editor|blueman-manager|pavucontrol|org[.]pulseaudio[.]pavucontrol)$"
+default_floating = true
+
+[[window_rule]]
+match.title = "^(Open File|Open Folder|Save File|Save As|Choose Files|Select a File|Confirm)"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^scratchterm$" # Mod+Shift+Return
+default_floating = true
+default_floating_size_px = { width = 1000, height = 640 }
+
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1080, height = 920 }
+
+# Umbriel's own screen-share picker and shortcut editor.
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.](UmbrielSharePicker|UmbrielShortcuts)$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$"
+blur = true
+blur_popups = true
+blur_ignore_alpha = 0.5

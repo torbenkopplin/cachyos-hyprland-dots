@@ -1,0 +1,55 @@
+# look.toml -- the defaults a palette or a machine may override: the tracked look
+# from config/hypr/conf/{options,look}.lua. Included first, so generated-colors.toml
+# and host.toml both win over it.
+
+[layout]
+gap = 8 # Hyprland's gaps_in is per window, so its 4 is 8 between two
+
+[layout.struts] # added to the gap at the screen edge: 10 in all
+left = 2
+right = 2
+top = 2
+bottom = 2
+
+[layout.scrolling]
+default_extent_fraction = 0.25
+
+[appearance]
+border_width = 2
+corner_radius = 2
+
+[appearance.shadow]
+enabled = false
+
+[appearance.blur]
+radius = 8
+passes = 2
+brightness = 1.0
+contrast = 1.0
+
+# What a translucent terminal is looking through.
+[[window_rule]]
+blur = true
+
+[colors.border]
+focused = "#C4A37FFF"
+unfocused = "#2A2E3626"
+
+# Short, no bounce.
+[animation]
+curve = "snap"
+duration_ms = 250
+
+[animation.beziers]
+snap = [0.2, 1.0, 0.3, 1.0]
+
+[animation.windows_in]
+scale = 0.92
+duration_ms = 200
+
+[animation.windows_out]
+scale = 0.92
+duration_ms = 180
+
+[animation.border]
+duration_ms = 100
