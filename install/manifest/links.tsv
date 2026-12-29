@@ -35,6 +35,7 @@
 # cannot be either.
 
 configs	tree	config/hypr	config	hypr
+configs	tree	config/umbriel	config	umbriel
 configs	tree	config/noctalia	config	noctalia
 configs	tree	config/yazi	config	yazi
 configs	tree	config/kitty	config	kitty

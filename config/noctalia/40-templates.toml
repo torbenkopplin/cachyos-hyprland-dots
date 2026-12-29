@@ -44,6 +44,17 @@ output_path = "$XDG_CONFIG_HOME/hypr/generated/colors.lua"
 post_hook   = "hyprctl reload"
 
 ## ---------------------------------------------------------------------------
+## Umbriel colours
+##
+## Not the built-in `umbriel` id: its hook rewrites umbriel/config.toml, which is
+## tracked. No post_hook -- Umbriel watches the file config.toml includes.
+## ---------------------------------------------------------------------------
+
+[theme.templates.user.umbriel]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/umbriel-colors.toml"
+output_path = "$XDG_CONFIG_HOME/umbriel/generated-colors.toml"
+
+## ---------------------------------------------------------------------------
 ## kitty colours (new windows)
 ##
 ## Replaces the built-in `kitty` id, which rewrites kitty.conf itself to point

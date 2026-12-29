@@ -131,6 +131,7 @@ something looks correct and does nothing.
 ```
 config/hypr/       hyprland.lua, conf/ (options, look, input, rules, binds …),
                    lib/ (nav, ws, bar, supertap)
+config/umbriel/    the same keys and look on Umbriel, for trying it out
 config/noctalia/   00-shell … 70-idle, palettes/, templates/
 config/kitty/      kitty.conf and two kittens
 config/fish/       config.fish, plugins, frozen theme colours

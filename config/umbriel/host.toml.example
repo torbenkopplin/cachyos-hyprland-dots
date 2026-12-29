@@ -1,0 +1,31 @@
+# host.toml -- machine-specific Umbriel settings: monitors, environment, and
+# anything from look.toml this machine wants different.
+#
+# Copy to ~/.config/umbriel/host.toml and edit. NOT tracked and NOT linked by
+# install.sh, like ~/.config/hypr/host.lua. Applies on save, except
+# [environment], which needs a new session.
+#
+# Names and modes: `umbriel outputs`. A section takes the connector ("DP-3") or
+# the monitor itself ("<make> <model> <serial>"), which follows it between ports.
+
+# [output.DP-3]
+# mode = "3440x1440@165"
+# position = [0, 0]
+# focus_at_startup = true
+#
+# [output.DP-3.layout.scrolling]
+# default_extent_fraction = 0.333
+
+# Portrait. Workspaces side by side makes the tape run DOWN the screen, so J/K
+# walk it and the extent is a fraction of the height.
+#
+# [output."Ancor Communications Inc VE248 <serial>"]
+# position = [-1080, -400]
+# transform = "270"
+# workspace_axis = "horizontal"
+
+# Laptop: take the panel off the desktop while the lid is shut.
+#
+# [events]
+# lid_close = "umbriel msg output-disable eDP-1"
+# lid_open = "umbriel msg output-enable eDP-1"
